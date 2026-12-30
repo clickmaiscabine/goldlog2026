@@ -402,5 +402,36 @@ footer .assin{color:rgba(244,239,255,.86);font-weight:700;letter-spacing:.2em}
   }
 })();
 </script>
+<script>
+/* Instagram/Facebook in-app: leva o botao para o navegador externo (Chrome/Safari) */
+(function(){
+  var ua=navigator.userAgent||'';
+  var inApp=/Instagram|FBAN|FBAV|FB_IAB/i.test(ua);
+  if(!inApp) return;
+  var isAndroid=/Android/i.test(ua);
+  var isIOS=/iPhone|iPad|iPod/i.test(ua);
+  var aviso=document.createElement('div');
+  aviso.style.cssText='position:sticky;top:0;z-index:9999;background:#ff2e88;color:#fff;font:600 15px/1.45 system-ui,Arial,sans-serif;padding:14px 16px;text-align:center';
+  aviso.innerHTML='Para baixar sua foto, toque no botão abaixo: ele abre a pasta no navegador do celular (Chrome/Safari). Se não abrir, toque nos <b>três pontinhos</b> no topo e escolha <b>Abrir no navegador</b>.';
+  document.body.insertBefore(aviso, document.body.firstChild);
+  document.querySelectorAll('a.btn-primario').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var url=a.href;
+      ev.preventDefault();
+      if(isAndroid){
+        var semScheme=url.replace(/^https:\/\//,'');
+        var intent='intent://'+semScheme+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+        window.location.href=intent;
+        setTimeout(function(){ window.location.href=url; },1800);
+      } else if(isIOS){
+        window.location.href='x-safari-'+url;
+        setTimeout(function(){ window.location.href=url; },1800);
+      } else {
+        window.location.href=url;
+      }
+    });
+  });
+})();
+</script>
 </body>
 </html>
